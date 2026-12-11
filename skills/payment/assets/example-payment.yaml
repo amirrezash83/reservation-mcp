@@ -1,0 +1,25 @@
+payment:
+  method: deposit
+  amount:
+    rule: percent
+    value: 30
+    stored_as: integer_rial
+    gateway_unit: rial
+  gateway:
+    provider: zarinpal
+    kind: gateway
+    mode: sandbox
+    verify_server_side: true
+    callback_url: https://clinic.example.com/api/payments/callback
+    merchant_id: ${PAYMENT_MERCHANT_ID}
+    refund_mode: api
+  attempts: {max: 3, ttl_minutes: 15}
+  idempotency: {unique_on: [provider, gateway_ref], single_success_per_booking: true}
+  late_payment: reacquire_or_refund
+  refund:
+    before_cutoff: full
+    after_cutoff: none
+  reconciliation: {enabled: true, interval_minutes: 10, pending_older_than_minutes: 20}
+assumptions:
+  - "Deposit is 30% of the service price"
+  - "Gateway unit is Rial; confirm against the provider's current docs"
