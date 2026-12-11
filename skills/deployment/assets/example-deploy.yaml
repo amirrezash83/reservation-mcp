@@ -1,0 +1,67 @@
+deploy:
+  project_id: "clinic-01"
+  environment: staging
+  topology: docker_compose_vps
+  server_tier: small
+
+  human_approval:
+    required: true
+    approved: false
+    approved_by: null
+
+  network:
+    domain: "nobat.clinic-example.ir"
+    bind_localhost_only: false
+    proxy: caddy
+    tls:
+      enabled: true
+      email: "admin@clinic-example.ir"
+
+  services:
+    db:
+      image: "postgres:16-alpine"
+      healthcheck: "pg_isready -U postgres"
+    redis:
+      image: "redis:7-alpine"
+      healthcheck: "redis-cli ping"
+    migrate:
+      command: "alembic upgrade head"
+      run_before: [api, worker]
+    api:
+      port: 8000
+      workers: 2
+      healthcheck_path: "/healthz"
+    worker:
+      engine: arq
+      concurrency: 2
+    web:
+      port: 3000
+      healthcheck_path: "/"
+
+  secrets:
+    env_file: ".env"
+    required_vars:
+      - DB_PASSWORD
+      - SECRET_KEY
+      - APP_BASE_URL
+      - KAVENEGAR_API_KEY
+      - SMSIR_API_KEY
+      - ZARINPAL_MERCHANT_ID
+
+  backups:
+    enabled: true
+    schedule_cron: "0 3 * * *"
+    retention_days: 30
+    target: local_volume
+
+  verification:
+    checks:
+      - healthz_api
+      - tls_certificate
+      - booking_dry_run
+      - callback_reachability
+
+assumptions:
+  - "Single VPS Docker Compose with Caddy automatic TLS for ZarinPal callback"
+  - "ARQ worker used for lightweight memory footprint on small tier"
+  - "30-day PostgreSQL backup retention for clinical records"
