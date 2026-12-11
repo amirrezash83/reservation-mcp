@@ -1,0 +1,47 @@
+workflow:
+  domain: healthcare
+  archetype: B
+  timezone: Asia/Tehran
+  calendar: jalali
+  week_start: saturday
+  weekend: [friday]
+
+policies:
+  approval: manual
+  payment: deposit
+  order: approve_then_pay
+  capacity: {seats_per_slot: 1, waitlist: false}
+  buffer_minutes: 10
+  hold_ttl_minutes: {payment: 15, approval: 720}
+  cancellation: {cutoff_hours: 12, deposit_refund_before_cutoff: true, deposit_refund_after_cutoff: false}
+  reschedule: {allowed: true, cutoff_hours: 6}
+  track_no_show: true
+  reminders_hours_before: [24, 2]
+
+initial_state: pending_approval
+
+states:
+  - {id: pending_approval, timeout_minutes: 720}
+  - {id: pending_payment, timeout_minutes: 15}
+  - {id: confirmed}
+  - {id: completed, terminal: true}
+كك:ص:ضثصیصشض  - {id: rejected, terminal: true}
+  - {id: expired, terminal: true}
+  - {id: no_show, terminal: true}
+  - {id: rescheduled, terminal: true}
+
+transitions:
+  - {from: pending_approval, to: pending_payment, event: booking.approved, effects: [notify_customer_pay, emit_webhook]}
+  - {from: pending_approval, to: rejected, event: booking.rejected, effects: [release_slot, "send_sms:rejection", emit_webhook]}
+  - {from: pending_approval, to: expired, event: booking.expired, guard: timeout, effects: [release_slot, emit_webhook]}
+  - {from: pending_payment, to: confirmed, event: booking.payment_succeeded, effects: ["send_sms:confirmation", schedule_reminders, emit_webhook]}
+  - {from: pending_payment, to: expired, event: booking.expired, guard: timeout, effects: [release_slot, emit_webhook]}
+  - {from: pending_payment, to: cancelled, event: booking.cancelled, effects: [release_slot, emit_webhook]}
+  - {from: confirmed, to: cancelled, event: booking.cancelled, effects: [release_slot, cancel_reminders, refund_deposit, "send_sms:cancellation", emit_webhook]}
+  - {from: confirmed, to: rescheduled, event: booking.rescheduled, effects: [release_slot, cancel_reminders, emit_webhook]}
+  - {from: confirmed, to: completed, event: booking.completed, effects: [cancel_reminders, emit_webhook]}
+  - {from: confirmed, to: no_show, event: booking.no_show, effects: [cancel_reminders, emit_webhook]}
+
+assumptions:
+  - "First visits need manual approval (triage); follow-ups could be auto-approved later"
+  - "Deposit refunded when cancelled at least 12h before start"
