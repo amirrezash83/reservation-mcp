@@ -25,7 +25,8 @@ states:
   - {id: pending_payment, timeout_minutes: 15}
   - {id: confirmed}
   - {id: completed, terminal: true}
-كك:ص:ضثصیصشض  - {id: rejected, terminal: true}
+  - {id: cancelled, terminal: true}
+  - {id: rejected, terminal: true}
   - {id: expired, terminal: true}
   - {id: no_show, terminal: true}
   - {id: rescheduled, terminal: true}
