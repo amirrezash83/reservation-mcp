@@ -23,6 +23,8 @@ async def test_full_flow_and_deploy_gate():
         await c.call_tool("submit_technical_requirements", {"project_id": pid, "requirements": TECH})
         est = (await c.call_tool("estimate_token_and_cost", {"project_id": pid})).data
         assert est["monthly_sms"] == 800 * 3 and est["server_spec"]["tier"] == "medium"
+        assert est["total_tokens"] > 0 and est["cost_usd"]["low"] < est["cost_usd"]["likely"] < est["cost_usd"]["high"]
+        await c.call_tool("approve_estimate", {"project_id": pid, "user_decision": "run"})
         for t in ("generate_prd", "generate_architecture", "generate_reservation_config"):
             await c.call_tool(t, {"project_id": pid})
         with pytest.raises(ToolError):
