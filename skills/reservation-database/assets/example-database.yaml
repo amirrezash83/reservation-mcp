@@ -1,0 +1,70 @@
+database:
+  project_id: "clinic-01"
+  engine: postgresql
+  orm: sqlalchemy_async
+  migrations:
+    tool: alembic
+    auto_run_on_deploy: true
+  tenancy: multi_tenant
+  timezone_storage: UTC
+
+  extensions:
+    - btree_gist
+    - pgcrypto
+
+  concurrency:
+    strategy: gist_exclusion
+    hold_sweeper_interval_seconds: 30
+    lock_timeout_ms: 3000
+
+  outbox:
+    enabled: true
+    table: outbox_events
+    dedupe_key_unique: true
+    retention_days: 30
+
+  privacy:
+    encrypt_sensitive_columns: true
+    append_only_audit_log: true
+
+  tables:
+    core:
+      - businesses
+      - categories
+      - services
+      - service_questions
+      - resources
+      - resource_services
+      - availability_rules
+      - availability_exceptions
+      - customers
+      - bookings
+      - booking_state_history
+      - outbox_events
+    conditional:
+      - payment_transactions
+      - operators
+      - audit_logs
+
+  booking_states:
+    - pending_approval
+    - rejected
+    - pending_payment
+    - confirmed
+    - completed
+    - cancelled
+    - expired
+    - no_show
+    - rescheduled
+
+  indexes:
+    - ix_bookings_resource_agenda
+    - ix_bookings_hold_expiry
+    - ix_bookings_customer_history
+    - ix_outbox_pending_poll
+    - ix_audit_logs_booking
+
+assumptions:
+  - "Archetype B clinic with 1:1 practitioner slots uses btree_gist exclusion lock"
+  - "payment_transactions enabled for ZarinPal deposit verification and idempotency"
+  - "Sensitive patient fields encrypted and audit_logs protected as append-only"

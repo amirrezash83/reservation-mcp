@@ -1,0 +1,31 @@
+api:
+  project_id: "clinic-01"
+  framework: fastapi
+  prefix: "/api/v1"
+  timezone: Asia/Tehran
+  calendar: jalali
+
+  idempotency:
+    header_name: "Idempotency-Key"
+    ttl_hours: 24
+    required_on_mutations: true
+
+  endpoints:
+    healthz: true
+    booking_sessions: true
+    availability: true
+    create_reservation: true
+    cancel_reservation: true
+    reschedule_reservation: true
+    payment_callback: true
+    google_oauth_callback: true
+    inbound_webhook: true
+
+  security:
+    customer_auth: session_token
+    admin_auth: jwt
+    inbound_webhook_hmac: true
+
+assumptions:
+  - "All /api/v1 endpoints support Idempotency-Key and return structured error envelopes"
+  - "Payment callback route /api/v1/payments/callback/{provider} matches deploy.yaml"
