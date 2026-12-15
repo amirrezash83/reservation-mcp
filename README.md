@@ -17,11 +17,12 @@ pytest
 ## ساختار
 | فایل | نقش |
 |---|---|
-| `server.py` | ۱۲ ابزار MCP + گیت فازها |
+| `server.py` | ۱۶ ابزار MCP + گیت فازها |
 | `models.py` | مدل‌های Pydantic و فازهای pipeline |
+| `skills.py` | فهرست و خواندن skillها، اجرای اعتبارسنج‌ها (`RB_SKILLS_DIR` برای مسیر دیگر) |
 | `state.py` | workspace فایل‌محور، نوشتن اتمیک، جلوگیری از path traversal |
 | `catalog.py` | ۲۰ حوزه، کاتالوگ قابلیت‌ها، ارائه‌دهندگان پیامک/پرداخت |
-| `estimator.py` | تخمین heuristic توکن/پیامک/سرور (بدون قیمت) |
+| `estimator.py` + `pricing.yaml` | تخمین توکن و هزینه‌ی ساخت (قیمت‌ها در pricing.yaml قابل ویرایش)، پیامک و سرور |
 | `generators.py` | قالب‌های PRD، معماری (Mermaid)، config.yaml، docker-compose |
 
 ## وضعیت ابزارها
