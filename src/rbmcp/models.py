@@ -64,12 +64,19 @@ class TechnicalRequirements(BaseModel):
 
 
 class CostEstimate(BaseModel):
-    """Heuristic planning numbers (units, not currency). See estimator.py."""
+    """Planning estimate of building the project. Heuristic, see estimator.py."""
     generation_tokens_in: int
     generation_tokens_out: int
     monthly_sms: int
     server_spec: dict
     assumptions: list[str]
+    model: str = ""
+    total_tokens: int = 0
+    tokens_range: dict = Field(default_factory=dict)
+    cost_usd: dict = Field(default_factory=dict)
+    components: list[dict] = Field(default_factory=list)
+    pricing: dict = Field(default_factory=dict)
+    fingerprint: str = ""
 
 
 class ProjectState(BaseModel):
@@ -82,5 +89,8 @@ class ProjectState(BaseModel):
     technical: TechnicalRequirements | None = None
     estimate: CostEstimate | None = None
     artifacts: dict[str, str] = Field(default_factory=dict, description="name -> relative file path")
+    specs: dict[str, bool] = Field(default_factory=dict, description="skill name -> last validation passed")
+    estimate_approved_fingerprint: str | None = None
+    estimate_declined: bool = False
     deploy_approved: bool = False
     deployment: dict = Field(default_factory=dict)
