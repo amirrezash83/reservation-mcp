@@ -20,6 +20,7 @@ SPEC_FILES = {
     "reservation-database": "database.yaml",
     "reservation-api": "api-spec.yaml",
     "reservation-admin-panel": "admin-panel.yaml",
+    "reservation-visual-map": "visual-map.yaml",
     "reservation-deployment": "deploy.yaml",
 }
 

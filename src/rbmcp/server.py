@@ -48,9 +48,13 @@ def _require_estimate_approved(s):
                         "show it to the user, ask whether to run, then approve_estimate.")
 
 
-def _integration_skills(t) -> list[str]:
-    chosen = [(t.sms_provider, "reservation-sms-gateway"), (t.payment_provider, "reservation-payment-handler"),
-              (t.google_calendar, "reservation-google-integration")]
+def _integration_skills(t, b=None) -> list[str]:
+    chosen = [
+        (t.sms_provider, "reservation-sms-gateway"),
+        (t.payment_provider, "reservation-payment-handler"),
+        (t.google_calendar, "reservation-google-integration"),
+        (bool(b and "visual_map_picker" in b.features), "reservation-visual-map"),
+    ]
     return [name for wanted, name in chosen if wanted]
 
 
@@ -150,7 +154,7 @@ def submit_technical_requirements(project_id: str, requirements: TechnicalRequir
     s.technical = requirements
     _advance(s, Phase.TECHNICAL_DONE)
     store.save(s)
-    return {"project_id": s.project_id, "phase": s.phase.value, "next": "estimate_token_and_cost", "next_skills": _integration_skills(requirements)}
+    return {"project_id": s.project_id, "phase": s.phase.value, "next": "estimate_token_and_cost", "next_skills": _integration_skills(requirements, s.business)}
 
 
 @mcp.tool
@@ -229,7 +233,7 @@ def generate_architecture(project_id: str) -> dict:
     _advance(s, Phase.ARCH_GENERATED)
     store.save(s)
     return {"artifact": rel, "phase": s.phase.value,
-            "next_skills": ["reservation-database", "reservation-api", "reservation-admin-panel", "booking-wizard-ui"]}
+            "next_skills": ["reservation-database", "reservation-api", "reservation-admin-panel", "reservation-visual-map", "booking-wizard-ui"]}
 
 
 @mcp.tool

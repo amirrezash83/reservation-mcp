@@ -55,6 +55,7 @@ FEATURES = [
     {"id": "admin_panel", "group": "ui", "fa": "پنل ادمین", "mvp": "must"},
     {"id": "theming", "group": "ui", "fa": "تم ظاهری", "mvp": "should"},
     {"id": "calendar_table_views", "group": "ui", "fa": "چیدمان تقویمی/جدولی", "mvp": "must"},
+    {"id": "visual_map_picker", "group": "ui", "fa": "نقشه بصری و انتخاب صندلی/اتاق", "mvp": "later"},
     {"id": "rtl_fa", "group": "ui", "fa": "فارسی و راست‌چین", "mvp": "must"},
 ]
 FEATURE_IDS = {f["id"] for f in FEATURES}
