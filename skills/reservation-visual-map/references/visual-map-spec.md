@@ -30,3 +30,9 @@ visual_map:
   assumptions:
     - "Database locks remain authoritative over visual spot selection"
 ```
+
+Rules enforced by the validator:
+- `archetype` is one of A-E; `max_selections` is an integer >= 1, exactly 1 for `single`, and not more than the number of spots.
+- Spot ids and `target_ref` values are unique across all maps (one resource, one spot); spots in a map may not overlap by more than half of the smaller one.
+- `rect` and `circle` use `coords` (x, y, width, height > 0, inside 0-1). `polygon` uses `points: [[x, y], ...]` (3+ pairs inside 0-1) instead of `coords`.
+- With `--workflow`: sensitive domains cannot show guest names or avatars. With `--database`: a `resources` table must exist.

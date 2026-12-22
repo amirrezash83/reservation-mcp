@@ -84,16 +84,23 @@ def validate_spec(project_id: str, skill_name: str, content: str) -> dict:
     s = _load(project_id)
     wf_name = "reservation-workflow-designer"
     wf_path = store.root / s.project_id / "artifacts" / "workflow.yaml"
+    art = store.root / s.project_id / "artifacts"
     workflow = wf_path.read_text(encoding="utf-8") if wf_path.exists() else None
+    others = {f: (art / f).read_text(encoding="utf-8") for f in ("database.yaml", "admin-panel.yaml") if (art / f).exists()}
     try:
-        ok, output = skills.validate(skill_name, content, workflow)
+        ok, output = skills.validate(skill_name, content, workflow, others)
     except skills.SkillError as e:
         raise ToolError(str(e))
     revalidate = []
+    spec_file = skills.SPEC_FILES[skill_name]
+    previous = workflow if skill_name == wf_name else others.get(spec_file)
     if skill_name == wf_name and workflow != content:
         # other specs were checked against the old workflow
         revalidate = sorted(n for n in s.specs if n != wf_name)
-        s.specs.update({n: False for n in revalidate})
+    elif spec_file in ("database.yaml", "admin-panel.yaml") and previous != content:
+        # the visual map was cross-checked against the old database/admin spec
+        revalidate = [n for n in ("reservation-visual-map",) if n in s.specs]
+    s.specs.update({n: False for n in revalidate})
     rel = store.write_artifact(s, skills.SPEC_FILES[skill_name], content)
     s.specs[skill_name] = ok
     store.save(s)

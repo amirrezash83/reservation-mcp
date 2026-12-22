@@ -20,7 +20,7 @@ Reply in the user's language (usually Persian), keeping spot ids, shape types, s
 1. Collect inputs from `workflow.yaml`, `database.yaml`, and `admin-panel.yaml`.
 2. Apply archetype defaults and privacy rules from `references/map-patterns.md`.
 3. Write `visual-map.yaml` following `references/visual-map-spec.md`.
-4. Validate with `python scripts/validate_visual_map_spec.py visual-map.yaml --workflow workflow.yaml`.
+4. Validate with `python scripts/validate_visual_map_spec.py visual-map.yaml --workflow workflow.yaml --database database.yaml --admin admin-panel.yaml` (the last two are optional; each one adds cross-checks).
 5. Summarize bound maps, selection limits, privacy guardrails, mobile fallback, and assumptions.
 
 ## Implementation Resources

@@ -29,6 +29,11 @@ visual_map:
           shape: rect
           coords: {x: 0.4, y: 0.15, width: 0.2, height: 0.25}
           target_ref: "res-station-2"
+        - id: "station-3"
+          label: "ایستگاه ۳"
+          shape: rect
+          coords: {x: 0.7, y: 0.15, width: 0.2, height: 0.25}
+          target_ref: "res-station-3"
   assumptions:
     - "Multi-select capped at 3 stations per booking session"
     - "Guest names and avatars disabled for privacy"

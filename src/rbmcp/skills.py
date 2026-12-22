@@ -25,6 +25,10 @@ SPEC_FILES = {
 }
 
 
+# validators that also accept cross-check files: skill -> {spec file name: command-line flag}
+CROSS_CHECKS = {"reservation-visual-map": {"database.yaml": "--database", "admin-panel.yaml": "--admin"}}
+
+
 class SkillError(Exception):
     pass
 
@@ -78,7 +82,8 @@ def read(name: str, file: str | None = None) -> dict:
     return {"name": name, "content": path.read_text(encoding="utf-8"), "files": files}
 
 
-def validate(name: str, content: str, workflow: str | None = None) -> tuple[bool, str]:
+def validate(name: str, content: str, workflow: str | None = None,
+             others: dict[str, str] | None = None) -> tuple[bool, str]:
     if name not in SPEC_FILES:
         raise SkillError(f"Skill '{name}' has no spec validator. Valid: {sorted(SPEC_FILES)}")
     scripts = sorted((_get(name)["main"].parent / "scripts").glob("validate_*.py"))
@@ -92,6 +97,11 @@ def validate(name: str, content: str, workflow: str | None = None) -> tuple[bool
             wf = Path(tmp) / "workflow.yaml"
             wf.write_text(workflow, encoding="utf-8")
             cmd += ["--workflow", str(wf)]
+        for fname, flag in CROSS_CHECKS.get(name, {}).items():
+            if others and others.get(fname):
+                path = Path(tmp) / fname
+                path.write_text(others[fname], encoding="utf-8")
+                cmd += [flag, str(path)]
         try:
             run = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=30,
                                  stdin=subprocess.DEVNULL, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
